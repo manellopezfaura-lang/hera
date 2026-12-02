@@ -58,6 +58,8 @@ function init() {
     privacyLabel: script.dataset.heraPrivacyLabel,
     mobileBottom: pixelsAttribute(script.dataset.heraMobileBottom),
     mobileRight: pixelsAttribute(script.dataset.heraMobileRight),
+    desktopBottom: pixelsAttribute(script.dataset.heraDesktopBottom),
+    desktopRight: pixelsAttribute(script.dataset.heraDesktopRight),
     hideWhileOpen: script.dataset.heraHideWhileOpen,
     persist: script.dataset.heraPersist === "true",
   }

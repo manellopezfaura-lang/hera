@@ -16,7 +16,7 @@ function textOf(message) {
         .map((p) => p.text)
         .join("") ?? "");
 }
-export function HeraChatWidget({ apiUrl, assistantName = "Hera", avatar = "✦", subtitle = "Online", theme: initialTheme = "dark", showThemeToggle = false, showNudge: enableNudge = false, nudgeText = "Prueba Hera en vivo", nudgeDelay = 3000, nudgeAutoDismiss = 8000, locale = "es", emptyMessage, placeholder = "Escribe tu mensaje...", errorText = "No he podido responder. ¿Lo intentamos de nuevo?", retryText = "Reintentar", extraBody, accentColor, accentColorLight, avatarUrl, disclaimer, privacyUrl, privacyLabel = "Privacidad", mobileBottom, mobileRight, hideWhileOpen, persist = false, }) {
+export function HeraChatWidget({ apiUrl, assistantName = "Hera", avatar = "✦", subtitle = "Online", theme: initialTheme = "dark", showThemeToggle = false, showNudge: enableNudge = false, nudgeText = "Prueba Hera en vivo", nudgeDelay = 3000, nudgeAutoDismiss = 8000, locale = "es", emptyMessage, placeholder = "Escribe tu mensaje...", errorText = "No he podido responder. ¿Lo intentamos de nuevo?", retryText = "Reintentar", extraBody, accentColor, accentColorLight, avatarUrl, disclaimer, privacyUrl, privacyLabel = "Privacidad", mobileBottom, mobileRight, desktopBottom, desktopRight, hideWhileOpen, persist = false, }) {
     const isInline = typeof window !== "undefined" &&
         new URLSearchParams(window.location.search).has("inline");
     const [isOpen, setIsOpen] = useState(isInline);
@@ -38,7 +38,7 @@ export function HeraChatWidget({ apiUrl, assistantName = "Hera", avatar = "✦",
     const avatarIsImage = Boolean(avatarUrl) && !avatarFailed;
     const avatarContent = avatarIsImage ? (_jsx("img", { className: "hera-avatar-img", src: avatarUrl, alt: "", decoding: "async", draggable: false, onError: () => setAvatarFailed(true) })) : (avatar);
     const avatarClass = avatarIsImage ? " hera-avatar--image" : "";
-    // Color de marca y posición en móvil: variables en línea para ganar a hera.css.
+    // Color de marca y posición (móvil y escritorio): variables en línea para ganar a hera.css.
     const widgetStyle = useMemo(() => {
         const vars = {};
         if (accentColor) {
@@ -51,8 +51,12 @@ export function HeraChatWidget({ apiUrl, assistantName = "Hera", avatar = "✦",
             vars["--hera-mobile-bottom"] = `${mobileBottom}px`;
         if (mobileRight !== undefined)
             vars["--hera-mobile-right"] = `${mobileRight}px`;
+        if (desktopBottom !== undefined)
+            vars["--hera-bottom"] = `${desktopBottom}px`;
+        if (desktopRight !== undefined)
+            vars["--hera-right"] = `${desktopRight}px`;
         return Object.keys(vars).length > 0 ? vars : undefined;
-    }, [accentColor, accentColorLight, mobileBottom, mobileRight]);
+    }, [accentColor, accentColorLight, mobileBottom, mobileRight, desktopBottom, desktopRight]);
     const defaultEmpty = `Soy ${assistantName}, pregúntame lo que necesites.`;
     const transport = useMemo(() => new DefaultChatTransport({
         api: apiUrl,

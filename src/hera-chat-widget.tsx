@@ -50,6 +50,8 @@ export function HeraChatWidget({
   privacyLabel = "Privacidad",
   mobileBottom,
   mobileRight,
+  desktopBottom,
+  desktopRight,
   hideWhileOpen,
   persist = false,
 }: HeraChatConfig) {
@@ -93,7 +95,7 @@ export function HeraChatWidget({
   )
   const avatarClass = avatarIsImage ? " hera-avatar--image" : ""
 
-  // Color de marca y posición en móvil: variables en línea para ganar a hera.css.
+  // Color de marca y posición (móvil y escritorio): variables en línea para ganar a hera.css.
   const widgetStyle = useMemo(() => {
     const vars: Record<string, string> = {}
     if (accentColor) {
@@ -104,8 +106,10 @@ export function HeraChatWidget({
     }
     if (mobileBottom !== undefined) vars["--hera-mobile-bottom"] = `${mobileBottom}px`
     if (mobileRight !== undefined) vars["--hera-mobile-right"] = `${mobileRight}px`
+    if (desktopBottom !== undefined) vars["--hera-bottom"] = `${desktopBottom}px`
+    if (desktopRight !== undefined) vars["--hera-right"] = `${desktopRight}px`
     return Object.keys(vars).length > 0 ? (vars as CSSProperties) : undefined
-  }, [accentColor, accentColorLight, mobileBottom, mobileRight])
+  }, [accentColor, accentColorLight, mobileBottom, mobileRight, desktopBottom, desktopRight])
 
   const defaultEmpty = `Soy ${assistantName}, pregúntame lo que necesites.`
 

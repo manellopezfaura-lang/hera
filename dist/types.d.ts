@@ -60,6 +60,10 @@ export interface HeraChatConfig {
     mobileBottom?: number;
     /** Trigger distance from the right edge on mobile, in px (default: 16) */
     mobileRight?: number;
+    /** Trigger distance from the bottom edge above 640px, in px (default: 24); panel and nudge follow it */
+    desktopBottom?: number;
+    /** Trigger distance from the right edge above 640px, in px (default: 24) */
+    desktopRight?: number;
     /** CSS selector of host page elements to hide while the chat is open */
     hideWhileOpen?: string;
     /** Keep the conversation across pages of the same tab (sessionStorage) */

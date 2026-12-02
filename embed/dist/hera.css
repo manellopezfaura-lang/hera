@@ -27,8 +27,9 @@
 /* ── Trigger button ── */
 .hera-trigger {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  /* --hera-bottom / --hera-right: data-hera-desktop-*; en móvil mandan las --hera-mobile-* */
+  bottom: var(--hera-bottom, 24px);
+  right: var(--hera-right, 24px);
   z-index: 9999;
   width: 52px;
   height: 52px;
@@ -98,11 +99,12 @@
 /* ── Chat panel ── */
 .hera-panel {
   position: fixed;
-  bottom: 88px;
-  right: 24px;
+  /* 64px sobre el botón (52 + 12 de aire); el alto descuenta lo que suba el botón */
+  bottom: calc(var(--hera-bottom, 24px) + 64px);
+  right: var(--hera-right, 24px);
   z-index: 9998;
   width: min(420px, calc(100vw - 32px));
-  height: min(600px, calc(100dvh - 120px));
+  height: min(600px, calc(100dvh - var(--hera-bottom, 24px) - 96px));
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -758,8 +760,8 @@
 /* ── Nudge tooltip ── */
 .hera-nudge {
   position: fixed;
-  bottom: 84px;
-  right: 24px;
+  bottom: calc(var(--hera-bottom, 24px) + 60px);
+  right: var(--hera-right, 24px);
   z-index: 9999;
   display: flex;
   flex-direction: column;
