@@ -34,7 +34,8 @@ export function PrivacyConsent({
           className="hera-consent__box"
           checked={checked}
           onChange={(e) => onCheckedChange(e.target.checked)}
-          required
+          // `required` la daría por no válida al cargar; el error solo tras intentar enviar.
+          aria-required="true"
           // Sin esto el nombre incluiría el «(se abre en otra pestaña)», que es del enlace.
           aria-label={`${label} ${linkLabel}`}
           aria-invalid={showHint || undefined}
