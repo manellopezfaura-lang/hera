@@ -1,6 +1,6 @@
 {
   "name": "@107studio/hera",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Hera — AI chat widget with dark/light glassmorphism theme",
   "type": "module",
   "main": "./dist/index.js",

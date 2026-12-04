@@ -11,6 +11,12 @@ export interface HeraLeadData {
     contexto?: string;
 }
 export type HeraTheme = "dark" | "light";
+/** Privacy acceptance as the visitor saw it: when, the checkbox text and the policy link */
+export interface HeraConsent {
+    acceptedAt: string;
+    text: string;
+    policyUrl: string;
+}
 export interface HeraChatConfig {
     /** API endpoint for chat messages */
     apiUrl: string;
@@ -56,6 +62,12 @@ export interface HeraChatConfig {
     privacyUrl?: string;
     /** Privacy link text (default: "Privacidad") */
     privacyLabel?: string;
+    /** Unticked privacy checkbox before the first message (needs privacyUrl); the acceptance goes with each request as `consent` */
+    consentRequired?: boolean;
+    /** Checkbox text before the policy link (default: "He leído y acepto la") */
+    consentLabel?: string;
+    /** Policy link text inside the checkbox (default: "política de privacidad") */
+    consentLinkLabel?: string;
     /** Trigger distance from the bottom edge on mobile, in px (default: 16) */
     mobileBottom?: number;
     /** Trigger distance from the right edge on mobile, in px (default: 16) */

@@ -1,12 +1,14 @@
 import type { UIMessage } from "ai"
+import type { HeraConsent } from "./types"
 
-// La conversación sigue al cambiar de página: sessionId y mensajes en sessionStorage
-// (misma pestaña; se borra al cerrarla). Si el navegador lo bloquea, cada página
-// empieza de cero, como antes.
+// La conversación sigue al cambiar de página: sessionId, mensajes y la aceptación
+// de la privacidad en sessionStorage (misma pestaña; se borra al cerrarla). Si el
+// navegador lo bloquea, cada página empieza de cero, como antes.
 
 export interface StoredChat {
   sessionId: string
   messages: UIMessage[]
+  consent: HeraConsent | null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -19,6 +21,15 @@ function isStoredMessage(value: unknown): value is UIMessage {
     typeof value.id === "string" &&
     (value.role === "user" || value.role === "assistant") &&
     Array.isArray(value.parts)
+  )
+}
+
+function isStoredConsent(value: unknown): value is HeraConsent {
+  return (
+    isRecord(value) &&
+    typeof value.acceptedAt === "string" &&
+    typeof value.text === "string" &&
+    typeof value.policyUrl === "string"
   )
 }
 
@@ -37,6 +48,7 @@ export function readStoredChat(key: string): StoredChat | null {
     return {
       sessionId: data.sessionId,
       messages: data.messages.filter(isStoredMessage),
+      consent: isStoredConsent(data.consent) ? data.consent : null,
     }
   } catch {
     return null

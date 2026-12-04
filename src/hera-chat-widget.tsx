@@ -4,11 +4,12 @@ import { useState, useRef, useEffect, useCallback, useMemo } from "react"
 import type { CSSProperties } from "react"
 import { useChat } from "@ai-sdk/react"
 import { DefaultChatTransport, type UIMessage } from "ai"
-import type { HeraChatConfig, HeraTheme } from "./types"
+import type { HeraChatConfig, HeraConsent, HeraTheme } from "./types"
 import { stripLeadData } from "./lead-data"
 import { parseChatError } from "./chat-error"
 import { formatMessage } from "./format-message"
 import { readStoredChat, writeStoredChat } from "./stored-chat"
+import { PrivacyConsent } from "./privacy-consent"
 
 function generateSessionId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
@@ -48,6 +49,9 @@ export function HeraChatWidget({
   disclaimer,
   privacyUrl,
   privacyLabel = "Privacidad",
+  consentRequired = false,
+  consentLabel = "He leído y acepto la",
+  consentLinkLabel = "política de privacidad",
   mobileBottom,
   mobileRight,
   desktopBottom,
@@ -79,6 +83,16 @@ export function HeraChatWidget({
     () => storedChat?.sessionId ?? generateSessionId(),
     [storedChat],
   )
+  // Sin enlace a la política no hay nada que aceptar: la casilla solo sale con privacyUrl.
+  const askConsent = consentRequired && Boolean(privacyUrl)
+  const [consent, setConsent] = useState<HeraConsent | null>(
+    () => storedChat?.consent ?? null,
+  )
+  // El transporte lee la aceptación al enviar; el ref la tiene al día sin recrearlo.
+  const consentRef = useRef(consent)
+  const consentBoxRef = useRef<HTMLInputElement>(null)
+  const [consentHint, setConsentHint] = useState(false)
+  const needsConsent = askConsent && consent === null
   const [avatarFailed, setAvatarFailed] = useState(false)
   const avatarIsImage = Boolean(avatarUrl) && !avatarFailed
   const avatarContent = avatarIsImage ? (
@@ -113,28 +127,29 @@ export function HeraChatWidget({
 
   const defaultEmpty = `Soy ${assistantName}, pregúntame lo que necesites.`
 
-  const transport = useMemo(
-    () =>
-      new DefaultChatTransport({
-        api: apiUrl,
-        body: {
-          sessionId,
-          // Sin query string: los parámetros de campaña o de sesión de la web no son del chat.
-          sourceUrl:
-            typeof window !== "undefined"
-              ? window.location.origin + window.location.pathname
-              : "",
-          sourceLang:
-            typeof document !== "undefined"
-              ? document.documentElement.lang || locale
-              : locale,
-          userAgent:
-            typeof navigator !== "undefined" ? navigator.userAgent : "",
-          ...extraBody,
-        },
-      }),
-    [sessionId, apiUrl, locale, extraBody],
-  )
+  const transport = useMemo(() => {
+    const body = {
+      sessionId,
+      // Sin query string: los parámetros de campaña o de sesión de la web no son del chat.
+      sourceUrl:
+        typeof window !== "undefined"
+          ? window.location.origin + window.location.pathname
+          : "",
+      sourceLang:
+        typeof document !== "undefined"
+          ? document.documentElement.lang || locale
+          : locale,
+      userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
+      ...extraBody,
+    }
+    return new DefaultChatTransport({
+      api: apiUrl,
+      // La aceptación viaja en cada petición (también al reintentar) para que el
+      // motor la registre con la conversación.
+      body: () =>
+        consentRef.current ? { ...body, consent: consentRef.current } : body,
+    })
+  }, [sessionId, apiUrl, locale, extraBody])
 
   const { messages, sendMessage, status, error, regenerate } = useChat({
     transport,
@@ -146,8 +161,8 @@ export function HeraChatWidget({
   // Se guarda al terminar cada respuesta, no token a token.
   useEffect(() => {
     if (!persist || isLoading) return
-    writeStoredChat(storageKey, { sessionId, messages })
-  }, [persist, isLoading, storageKey, sessionId, messages])
+    writeStoredChat(storageKey, { sessionId, messages, consent })
+  }, [persist, isLoading, storageKey, sessionId, messages, consent])
 
   // Botones flotantes de la web (p. ej. «Llamar») que tapan el chat abierto.
   useEffect(() => {
@@ -292,10 +307,30 @@ export function HeraChatWidget({
     return () => window.removeEventListener("hera:open", onOpen)
   }, [isOpen, handleToggle])
 
+  // ── Consentimiento ──
+  const handleConsentChange = (checked: boolean) => {
+    const next: HeraConsent | null = checked
+      ? {
+          acceptedAt: new Date().toISOString(),
+          text: `${consentLabel} ${consentLinkLabel}`,
+          policyUrl: privacyUrl ?? "",
+        }
+      : null
+    consentRef.current = next
+    setConsent(next)
+    if (checked) setConsentHint(false)
+  }
+
   // ── Send ──
   const handleSend = () => {
     const trimmed = input.trim()
     if (!trimmed) return
+    // Sin la casilla no sale nada: lo escrito se queda en el campo y se explica por qué.
+    if (needsConsent) {
+      setConsentHint(true)
+      consentBoxRef.current?.focus()
+      return
+    }
     sendMessage({ text: trimmed })
     setInput("")
   }
@@ -309,6 +344,12 @@ export function HeraChatWidget({
 
   // ── Render ──
   const themeClass = theme === "light" ? "hera-light" : ""
+  // La casilla se ve hasta que sale el primer mensaje con ella marcada.
+  const showConsent =
+    askConsent &&
+    (consent === null || !messages.some((m) => m.role === "user"))
+  // Con la casilla a la vista, su enlace basta: el pie no lo repite.
+  const footnotePrivacyUrl = showConsent ? undefined : privacyUrl
   const chatError = error ? parseChatError(error, errorText) : null
   const lastMessage = messages[messages.length - 1]
   // Los puntos solo hasta que llega el primer texto visible de la respuesta.
@@ -532,6 +573,17 @@ export function HeraChatWidget({
 
         {/* Input */}
         <div className="hera-input">
+          {showConsent && privacyUrl && (
+            <PrivacyConsent
+              checked={consent !== null}
+              onCheckedChange={handleConsentChange}
+              label={consentLabel}
+              linkLabel={consentLinkLabel}
+              policyUrl={privacyUrl}
+              showHint={consentHint}
+              boxRef={consentBoxRef}
+            />
+          )}
           <textarea
             ref={inputRef}
             className="hera-input__field"
@@ -547,6 +599,8 @@ export function HeraChatWidget({
             type="button"
             onClick={handleSend}
             disabled={!input.trim()}
+            // Pulsable aunque falte la casilla: al pulsarlo se explica qué falta.
+            aria-disabled={needsConsent || undefined}
             aria-label="Enviar mensaje"
           >
             <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 16 16" fill="none">
@@ -559,12 +613,12 @@ export function HeraChatWidget({
               />
             </svg>
           </button>
-          {(disclaimer || privacyUrl) && (
+          {(disclaimer || footnotePrivacyUrl) && (
             <p className="hera-footnote">
               {disclaimer}
-              {disclaimer && privacyUrl && " · "}
-              {privacyUrl && (
-                <a href={privacyUrl} target="_blank" rel="noopener noreferrer">
+              {disclaimer && footnotePrivacyUrl && " · "}
+              {footnotePrivacyUrl && (
+                <a href={footnotePrivacyUrl} target="_blank" rel="noopener noreferrer">
                   {privacyLabel}
                   <span className="hera-sr-only"> (se abre en otra pestaña)</span>
                 </a>

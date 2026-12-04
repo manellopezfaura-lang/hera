@@ -14,6 +14,7 @@
   --hera-accent: #6366f1;
   --hera-accent-light: #818cf8;
   --hera-accent-glow: rgba(129, 140, 248, 0.4);
+  --hera-alert: #f2b8b5;
   --hera-speed: 0.5s;
   --hera-speed-fast: 0.25s;
   --hera-ease: cubic-bezier(0.23, 0.65, 0.74, 1.09);
@@ -438,19 +439,89 @@
   flex-shrink: 0;
 }
 
-.hera-input__send:not(:disabled):hover {
+.hera-input__send:not(:disabled):not([aria-disabled="true"]):hover {
   color: #ffffff;
   background: var(--hera-accent);
   box-shadow: 0 0 12px -2px var(--hera-accent-glow);
 }
 
-.hera-input__send:not(:disabled):active {
+.hera-input__send:not(:disabled):not([aria-disabled="true"]):active {
   transform: scale(0.9);
 }
 
-.hera-input__send:disabled {
+.hera-input__send:disabled,
+.hera-input__send[aria-disabled="true"] {
   opacity: 0.25;
   cursor: not-allowed;
+}
+
+/* ── Consentimiento de privacidad: casilla antes del primer mensaje ── */
+.hera-consent {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hera-consent__label {
+  /* Solo el texto marca la casilla: un toque en el hueco de la fila no da el consentimiento. */
+  align-self: flex-start;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 24px;
+  padding: 3px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--hera-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hera-consent__box {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  /* En oscuro, el acento claro: el de marca suele perderse sobre el fondo. */
+  accent-color: var(--hera-accent-light);
+  cursor: pointer;
+}
+
+.hera-light .hera-consent__box {
+  accent-color: var(--hera-accent);
+}
+
+.hera-consent__box[aria-invalid="true"] {
+  outline: 2px solid var(--hera-alert);
+  outline-offset: 2px;
+}
+
+.hera-consent__label a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.hera-consent__label a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.hera-consent__hint {
+  margin: 0 0 0 24px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--hera-alert);
+  animation: hera-consent-hint-in var(--hera-speed-fast) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes hera-consent-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
 }
 
 /* ── Pie: aviso de IA y privacidad ── */
@@ -501,6 +572,7 @@
 .hera-panel a:focus-visible,
 .hera-panel button:focus-visible,
 .hera-panel textarea:focus-visible,
+.hera-panel input:focus-visible,
 .hera-trigger:focus-visible {
   outline: 2px solid var(--hera-accent) !important;
   outline-offset: 2px !important;
@@ -610,6 +682,7 @@
   --hera-bg: rgba(255, 255, 255, 0.65);
   --hera-text: rgba(0, 0, 0, 0.85);
   --hera-text-muted: rgba(0, 0, 0, 0.6);
+  --hera-alert: #b3261e;
   --hera-accent-light: var(--hera-accent);
   --hera-accent-glow: color-mix(in srgb, var(--hera-accent) 30%, transparent);
 
@@ -701,7 +774,7 @@
   color: rgba(0, 0, 0, 0.55);
 }
 
-.hera-light .hera-input__send:not(:disabled):hover {
+.hera-light .hera-input__send:not(:disabled):not([aria-disabled="true"]):hover {
   color: #ffffff;
   background: var(--hera-accent);
 }
@@ -968,6 +1041,24 @@ body.hera-body-lock {
 
   .hera-footnote {
     font-size: 13px;
+  }
+
+  .hera-consent__label {
+    min-height: 28px;
+    padding: 4px 0;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .hera-consent__box {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+  }
+
+  .hera-consent__hint {
+    margin-left: 28px;
+    font-size: 14px;
   }
 
   .hera-panel.hera-light {

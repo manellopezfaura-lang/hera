@@ -7,6 +7,12 @@ function isStoredMessage(value) {
         (value.role === "user" || value.role === "assistant") &&
         Array.isArray(value.parts));
 }
+function isStoredConsent(value) {
+    return (isRecord(value) &&
+        typeof value.acceptedAt === "string" &&
+        typeof value.text === "string" &&
+        typeof value.policyUrl === "string");
+}
 export function readStoredChat(key) {
     try {
         const raw = window.sessionStorage.getItem(key);
@@ -21,6 +27,7 @@ export function readStoredChat(key) {
         return {
             sessionId: data.sessionId,
             messages: data.messages.filter(isStoredMessage),
+            consent: isStoredConsent(data.consent) ? data.consent : null,
         };
     }
     catch {
